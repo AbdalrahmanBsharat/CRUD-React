@@ -1,75 +1,69 @@
-import axios from 'axios';
-import { toast } from 'react-toastify';
+import axios from "axios";
+import { toast } from "react-toastify";
 
 export const client = axios.create({
     baseURL: "https://dummyjson.com",
-    headers: {
-      "Content-Type": "application/json",
-    },
+    headers: { "Content-Type": "application/json" },
     timeout: 10000,
-  });
-  client.interceptors.response.use(
+});
+
+client.interceptors.response.use(
     (response) => response,
     (error) => {
-        massage=error.response.data.message || "Something went wrong";
-      toast.error(massage);
-      return Promise.reject(error);
+        const message =
+            error.response?.data?.message ||
+            error.message ||
+            "Something went wrong";
+
+        toast.error(message);
+        return Promise.reject(error);
     }
-  );
-  export const productsAPI = {
+);
+
+export const productsAPI = {
     getAll: (params) => client.get("/products", { params }),
-    search: (query) => client.get(`/products/search?q=${query}`),
+    search: (query, params) =>
+        client.get("/products/search", { params: { q: query, ...params } }),
     getCategories: () => client.get("/products/categories"),
+    filterByCategory: (category, params) =>
+        client.get(`/products/category/${category}`, { params }),
     create: (data) => client.post("/products/add", data),
     update: (id, data) => client.put(`/products/${id}`, data),
     delete: (id) => client.delete(`/products/${id}`),
-  };
-  
-  export const getProducts = async () => {
-    try {
-        const response = await productsAPI.getAll();
-        return response.data;
-    } catch (error) {
-        throw error;
-    }
-  };
-  export const searchProducts = async (query) => {
-    try {
-        const response = await productsAPI.search(query);
-        return response.data;
-    } catch (error) {
-        throw error;
-    }
-  };
-  export const getCategories = async () => {
-    try {
-        const response = await productsAPI.getCategories();
-        return response.data;
-    } catch (error) {
-        throw error;
-    }
-  };
-  export const createProduct = async (data) => {
-    try {
-        const response = await productsAPI.create(data);
-        return response.data;
-    } catch (error) {
-            throw error;
-    }
-  };
-  export const updateProduct = async (id, data) => {
-    try {
-        const response = await productsAPI.update(id, data);
-        return response.data;
-    } catch (error) {
-        throw error;
-    }
-  };
-  export const deleteProduct = async (id) => {
-    try {
-        const response = await productsAPI.delete(id);
-        return response.data;
-    } catch (error) {
-        throw error;
-    }
-  };
+};
+
+// Optional helper functions (return data directly)
+export const getProducts = async (params) => {
+    const res = await productsAPI.getAll(params);
+    return res.data;
+};
+
+export const searchProducts = async (query, params) => {
+    const res = await productsAPI.search(query, params);
+    return res.data;
+};
+
+export const getCategories = async () => {
+    const res = await productsAPI.getCategories();
+    return res.data;
+};
+
+export const filterByCategory = async (category, params) => {
+    const res = await productsAPI.filterByCategory(category, params);
+    return res.data;
+};
+
+export const createProduct = async (data) => {
+    const res = await productsAPI.create(data);
+    return res.data;
+};
+
+export const updateProduct = async (id, data) => {
+    const res = await productsAPI.update(id, data);
+    return res.data;
+};
+
+export const deleteProduct = async (id) => {
+    const res = await productsAPI.delete(id);
+    return res.data;
+};
